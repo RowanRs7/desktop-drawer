@@ -5,8 +5,8 @@ import Testing
 
 @Suite("DesktopCoordinatorCollapseTests")
 struct DesktopCoordinatorCollapseTests {
-    @Test("Read-only files stay visible while writable files collapse")
-    func skipsReadOnlyFile() async throws {
+    @Test("Read-only files are included in the same collapse as writable files")
+    func includesReadOnlyFile() async throws {
         let fixture = try makeFixture(names: ["One.txt", "Two.txt"])
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: fixture.urls[0].path)
@@ -23,8 +23,8 @@ struct DesktopCoordinatorCollapseTests {
         try await coordinator.collapse()
         let calls = await recorder.values()
         #expect(await coordinator.currentState() == .collapsed)
-        #expect(!calls.contains("marker:write:One.txt"))
-        #expect(!calls.contains("hidden:true:One.txt"))
+        #expect(calls.contains("marker:write:One.txt"))
+        #expect(calls.contains("hidden:true:One.txt"))
         #expect(calls.contains("hidden:true:Two.txt"))
     }
 

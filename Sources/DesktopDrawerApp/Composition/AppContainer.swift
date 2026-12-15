@@ -30,7 +30,9 @@ final class AppContainer {
         let coordinator = DesktopCoordinator(
             scanner: scanner,
             hiddenController: LiveHiddenAttributeController(),
-            markerController: LiveManagedMarkerController(),
+            markerController: PersistentManagedMarkerController(
+                directoryURL: supportRoot.appendingPathComponent("ManagedMarkers")
+            ),
             store: store,
             positionProvider: FinderPositionProvider(),
             desktopURL: desktopURL,

@@ -54,11 +54,7 @@ public actor DesktopCoordinator: DesktopCoordinating {
         let candidates: [DesktopCandidate]
         let snapshot: LayoutSnapshot
         do {
-            // Ownership markers require write permission. Keep read-only items visible,
-            // rather than fail the entire operation or change the user's permissions.
-            candidates = try await scanner.scanVisibleItems().filter {
-                FileManager.default.isWritableFile(atPath: $0.url.path)
-            }
+            candidates = try await scanner.scanVisibleItems()
             snapshot = try await makeSnapshot(from: candidates)
             try await store.saveSnapshot(snapshot)
         } catch {

@@ -29,7 +29,7 @@ public struct LiveDesktopScanner: DesktopScanning {
             guard isDirectory || values.isRegularFile == true else { return nil }
 
             let bookmarkData = try url.bookmarkData(
-                options: [.withSecurityScope],
+                options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
                 includingResourceValuesForKeys: keys,
                 relativeTo: nil
             )

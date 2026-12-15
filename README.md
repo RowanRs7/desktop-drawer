@@ -17,7 +17,7 @@ open .build/DesktopDrawer.app
 
 ```bash
 bash scripts/build-dmg.sh
-open .build/DesktopDrawer-0.1.3.dmg
+open .build/DesktopDrawer-0.1.4.dmg
 ```
 
 应用以菜单栏辅助程序方式运行，不显示 Dock 图标。首次使用时，macOS 可能请求：
@@ -30,6 +30,7 @@ open .build/DesktopDrawer-0.1.3.dmg
 ## 使用与恢复
 
 - 单击右侧把手：在“全部展开”和“全部收起”之间切换。
+- 只读项目保持可见。应用需要写入自己的恢复标记，才能安全收起项目；只读文件仍能正常扫描。
 - 使用受支持的静态壁纸时，恢复会按行逐个露出 Finder 的原生图标和文件名。动态或无法读取的壁纸使用 Finder 自身的刷新效果。
 - 向左拖动把手至少 24pt：打开搜索抽屉。
 - 右击把手：恢复全部、设置或退出。

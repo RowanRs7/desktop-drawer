@@ -1,6 +1,6 @@
 cask "desktop-drawer" do
-  version "0.2.0"
-  sha256 "2ed138f772dee59bf0b01bc7b74202484460257d20146cb89859230ef5a29fcf"
+  version "0.2.1"
+  sha256 "c2ab31464dbd33cbeccf2469258b56056487a48225dad167d40dc9a3fdd9bcc7"
 
   url "https://github.com/RowanRs7/desktop-drawer/releases/download/v#{version}/DesktopDrawer-#{version}.dmg"
   name "Desktop Drawer"

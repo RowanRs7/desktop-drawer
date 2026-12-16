@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const cli = path.join(__dirname, '../bin/desktop-drawer.cjs');
 test('CLI reports version and rejects invalid commands', () => {
-  assert.equal(execFileSync(process.execPath, [cli, '--version'], { encoding: 'utf8' }).trim(), '0.2.0');
+  assert.equal(execFileSync(process.execPath, [cli, '--version'], { encoding: 'utf8' }).trim(), '0.2.1');
   assert.equal(spawnSync(process.execPath, [cli, 'unknown']).status, 1);
 });
 test('Packaged app installs with valid signature; unrelated target is preserved', () => {

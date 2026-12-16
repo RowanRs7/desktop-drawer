@@ -44,19 +44,19 @@ private final class HandleNSView: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         let icon = NSImageView()
-        icon.image = NSImage(
+        icon.image = Bundle.main.url(forResource: "DrawerIcon", withExtension: "png")
+            .flatMap { NSImage(contentsOf: $0) } ?? NSImage(
             systemSymbolName: "tray.2.fill",
             accessibilityDescription: "桌面抽屉"
         )?.withSymbolConfiguration(.init(pointSize: 14, weight: .medium))
         icon.imageScaling = .scaleProportionallyUpOrDown
-        icon.contentTintColor = NSColor(srgbRed: 0.80, green: 0.96, blue: 0.93, alpha: 1)
         icon.translatesAutoresizingMaskIntoConstraints = false
         addSubview(icon)
         NSLayoutConstraint.activate([
             icon.centerXAnchor.constraint(equalTo: centerXAnchor),
             icon.centerYAnchor.constraint(equalTo: centerYAnchor),
-            icon.widthAnchor.constraint(equalToConstant: 15),
-            icon.heightAnchor.constraint(equalToConstant: 16)
+            icon.widthAnchor.constraint(equalToConstant: 21),
+            icon.heightAnchor.constraint(equalToConstant: 25)
         ])
         toolTip = "单击收起或恢复桌面，向左拖动打开抽屉"
     }

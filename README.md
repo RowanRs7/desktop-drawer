@@ -13,7 +13,7 @@ Homebrew 安装入口为自维护 tap：
 npm 包的本地构建和安装：
 
     bash scripts/build-npm.sh
-    npm install -g .build/npm/desktop-drawer-mac-0.2.0.tgz
+    npm install -g .build/npm/desktop-drawer-mac-0.2.1.tgz
     desktop-drawer install
     desktop-drawer open
 
@@ -30,7 +30,7 @@ open .build/DesktopDrawer.app
 
 ```bash
 bash scripts/build-dmg.sh
-open .build/DesktopDrawer-0.2.0.dmg
+open .build/DesktopDrawer-0.2.1.dmg
 ```
 
 应用以菜单栏辅助程序方式运行，不显示 Dock 图标。首次使用时，macOS 可能请求：

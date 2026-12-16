@@ -1,0 +1,14 @@
+{
+  "name": "desktop-drawer-mac",
+  "version": "0.2.0",
+  "description": "Desktop-only icon drawer for macOS. Files remain visible in Finder.",
+  "repository": { "type": "git", "url": "https://github.com/RowanRs7/desktop-drawer.git" },
+  "homepage": "https://github.com/RowanRs7/desktop-drawer",
+  "bin": { "desktop-drawer": "bin/desktop-drawer.cjs" },
+  "os": ["darwin"],
+  "cpu": ["arm64"],
+  "engines": { "node": ">=18" },
+  "files": ["bin", "native", "README.md"],
+  "scripts": { "test": "node --test test/*.cjs" },
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" }
+}

@@ -3,7 +3,7 @@ import DesktopDrawerCore
 import SwiftUI
 
 struct DrawerView: View {
-    let items: [DrawerItem]
+    var items: [DrawerItem]
     let onClose: () -> Void
     let onOpen: (URL) -> Void
 

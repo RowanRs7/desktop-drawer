@@ -16,7 +16,29 @@ struct DesktopInventoryTests {
         try await inventory.refresh()
 
         #expect(await inventory.pendingVisibleItems().map(\.url.lastPathComponent) == ["New.txt"])
+        #expect(await inventory.items().contains { $0.url.lastPathComponent == "New.txt" })
         #expect((await recorder.values()).allSatisfy { !$0.hasPrefix("hidden:") })
+    }
+
+    @Test("A new MP4 appears in a fresh drawer, updates after creation, and is not duplicated by a snapshot")
+    func freshAndLiveInventory() async throws {
+        let fixture = try makeFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let scanner = LiveDesktopScanner(desktopURL: fixture.directory)
+        let inventory = DesktopInventory(scanner: scanner, store: FakeStateStore(recorder: CallRecorder())) { .expanded }
+        try await inventory.refresh()
+        let first = await inventory.items()
+        #expect(first.count == 3)
+        let video = fixture.directory.appendingPathComponent("中文 video.MP4")
+        try Data([1]).write(to: video)
+        try await inventory.refresh()
+        let second = await inventory.items()
+        #expect(second.count == 4)
+        #expect(second.contains { $0.url.lastPathComponent == video.lastPathComponent })
+        #expect(second.first { $0.url.lastPathComponent == "New.txt" }?.id == first.first { $0.url.lastPathComponent == "New.txt" }?.id)
+        let saved = DesktopInventory(scanner: scanner, store: FakeStateStore(recorder: CallRecorder(), snapshot: fixture.snapshot)) { .expanded }
+        try await saved.refresh()
+        #expect(await saved.items().count == 4)
     }
 
     @Test("Deleted snapshot items disappear and renamed bookmarks resolve to the new name")

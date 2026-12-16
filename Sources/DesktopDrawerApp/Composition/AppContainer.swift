@@ -5,7 +5,8 @@ extension DesktopRevealPresentation: DesktopRevealPresenting {}
 
 @MainActor
 final class AppContainer {
-    let coordinator: DesktopCoordinator
+    let coordinator: DesktopSurfaceCoordinator
+    private let legacyCoordinator: DesktopCoordinator
     let inventory: DesktopInventory
     let monitor: DirectoryDesktopMonitor
     let handleController: EdgeHandleController
@@ -27,7 +28,7 @@ final class AppContainer {
         let scanner = LiveDesktopScanner(desktopURL: desktopURL)
         let presentation = DesktopRevealPresentation()
         self.revealPresentation = presentation
-        let coordinator = DesktopCoordinator(
+        self.legacyCoordinator = DesktopCoordinator(
             scanner: scanner,
             hiddenController: LiveHiddenAttributeController(),
             markerController: PersistentManagedMarkerController(
@@ -38,6 +39,12 @@ final class AppContainer {
             desktopURL: desktopURL,
             topologyProvider: LiveDisplayTopologyProvider(),
             presentation: presentation
+        )
+        let coordinator = DesktopSurfaceCoordinator(
+            scanner: scanner,
+            store: FileStateStore(directoryURL: supportRoot.appendingPathComponent("DisplayState")),
+            positions: FinderPositionProvider(),
+            surface: presentation
         )
         self.coordinator = coordinator
         self.monitor = DirectoryDesktopMonitor(directoryURL: desktopURL)
@@ -83,6 +90,12 @@ final class AppContainer {
             controlsStarted = true
         }
         do {
+            // Restore only items owned by earlier flag-based releases.
+            try await legacyCoordinator.recoverIfNeeded()
+            let legacyState = await legacyCoordinator.currentState()
+            if legacyState == .collapsed || legacyState == .recoveryRequired {
+                try await legacyCoordinator.restore()
+            }
             try await coordinator.recoverIfNeeded()
             try await refreshInventory()
             startMonitoring()
@@ -124,6 +137,7 @@ final class AppContainer {
             guard let self else { return }
             for await _ in monitor.events() {
                 try? await self.refreshInventory()
+                try? await self.coordinator.refreshIfCollapsed()
             }
         }
     }
@@ -140,5 +154,6 @@ final class AppContainer {
                 modificationDate: values?.contentModificationDate
             )
         }
+        drawerController.refresh()
     }
 }

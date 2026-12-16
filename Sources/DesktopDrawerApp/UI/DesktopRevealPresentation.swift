@@ -1,13 +1,26 @@
 import AppKit
 import ImageIO
+import DesktopDrawerCore
 
 /// Only wallpaper is drawn here. Removing a mask exposes Finder's own icon and
 /// label, including thumbnails, wrapped names, tags and selection state.
 @MainActor
-final class DesktopRevealPresentation {
+final class DesktopRevealPresentation: DesktopSurfaceControlling {
     private var windows: [NSPanel] = []
     private var tiles: [(order: Int, layer: CALayer)] = []
     private var generation = 0
+
+    func cover(at positions: [CGPoint]) throws {
+        if positions.isEmpty { clear(); return }
+        guard prepare(at: positions) else {
+            throw NSError(domain: "DesktopDrawer.Display", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: "无法读取当前静态壁纸。请在系统设置中选择可读取的静态图片壁纸后重试。"
+            ])
+        }
+        for window in windows { window.ignoresMouseEvents = false }
+    }
+
+    func uncover() async { await finish() }
 
     func prepare(at positions: [CGPoint]) -> Bool {
         clear()
@@ -143,8 +156,6 @@ final class DesktopRevealPresentation {
         guard !tiles.isEmpty else { return }
         let token = generation
         defer { if generation == token { clear() } }
-        // Let Finder complete its coalesced repaint underneath the cover.
-        do { try await Task.sleep(for: .milliseconds(700)) } catch { return }
         guard generation == token else { return }
         let start = CACurrentMediaTime()
         let step = min(0.075, 1.4 / Double(max(1, tiles.count-1)))

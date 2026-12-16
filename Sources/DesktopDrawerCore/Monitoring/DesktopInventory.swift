@@ -1,14 +1,21 @@
 import Foundation
 
 public struct DesktopInventoryItem: Equatable, Sendable, Identifiable {
-    public let record: DesktopItemRecord
+    public let record: DesktopItemRecord?
     public let url: URL
 
-    public var id: UUID { record.id }
+    public let id: UUID
 
     public init(record: DesktopItemRecord, url: URL) {
         self.record = record
         self.url = url
+        self.id = record.id
+    }
+
+    public init(candidate: DesktopCandidate, id: UUID) {
+        self.record = nil
+        self.url = candidate.url
+        self.id = id
     }
 }
 
@@ -32,17 +39,19 @@ public actor DesktopInventory {
     public func refresh() async throws {
         let snapshot = try await store.loadSnapshot()
         let candidates = try await scanner.scanVisibleItems()
-        resolvedItems = (snapshot?.items ?? []).compactMap { record in
+        let previousIDs = Dictionary(uniqueKeysWithValues: resolvedItems.map { ($0.url.resolvingSymlinksInPath().path, $0.id) })
+        let savedItems = (snapshot?.items ?? []).compactMap { record -> DesktopInventoryItem? in
             guard let url = resolve(record), FileManager.default.fileExists(atPath: url.path) else { return nil }
             return DesktopInventoryItem(record: record, url: url)
         }
-        .sorted { $0.url.lastPathComponent.localizedStandardCompare($1.url.lastPathComponent) == .orderedAscending }
+        let savedPaths = Set(savedItems.map { $0.url.resolvingSymlinksInPath().path })
+        let newCandidates = candidates.filter { !savedPaths.contains($0.url.resolvingSymlinksInPath().path) }
+        resolvedItems = (savedItems + newCandidates.map {
+            DesktopInventoryItem(candidate: $0, id: previousIDs[$0.url.resolvingSymlinksInPath().path] ?? $0.id)
+        }).sorted { $0.url.lastPathComponent.localizedStandardCompare($1.url.lastPathComponent) == .orderedAscending }
 
         if await stateProvider() == .collapsed {
-            let snapshotPaths = Set((snapshot?.items ?? []).map { URL(fileURLWithPath: $0.originalPath).resolvingSymlinksInPath().path })
-            pendingCandidates = candidates.filter {
-                !snapshotPaths.contains($0.url.resolvingSymlinksInPath().path)
-            }
+            pendingCandidates = newCandidates
         } else {
             pendingCandidates = []
         }

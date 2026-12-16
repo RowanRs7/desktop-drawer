@@ -15,6 +15,13 @@ final class DrawerPanelController {
 
     func setItemsProvider(_ provider: @escaping () -> [DrawerItem]) { items = provider }
 
+    func refresh() {
+        guard let hosting = panel?.contentView as? NSHostingView<DrawerView> else { return }
+        var view = hosting.rootView
+        view.items = items()
+        hosting.rootView = view
+    }
+
     func toggle(on screen: NSScreen) {
         if let panel, panel.isVisible { panel.orderOut(nil); return }
         show(on: screen)

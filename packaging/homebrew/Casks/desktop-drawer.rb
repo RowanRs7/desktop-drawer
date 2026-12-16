@@ -8,7 +8,7 @@ cask "desktop-drawer" do
   homepage "https://github.com/RowanRs7/desktop-drawer"
 
   depends_on arch: :arm64
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Desktop Drawer.app"
 end
